@@ -16,7 +16,7 @@ class RevokeAndRenewDraftLinksTest < ActiveSupport::TestCase
 
       UpdateWorker.expects(:perform_async).with(@draft_edition.id.to_s)
       UpdateWorker.expects(:perform_async).with(@second_draft_edition.id.to_s)
-      Rake::Task["fact_check:revoke_and_renew_draft_links"].invoke(@draft_edition.id.to_s, @second_draft_edition.id.to_s)
+      capture_io { Rake::Task["fact_check:revoke_and_renew_draft_links"].invoke(@draft_edition.id.to_s, @second_draft_edition.id.to_s) }
 
       @draft_edition.reload
       @second_draft_edition.reload
@@ -28,7 +28,7 @@ class RevokeAndRenewDraftLinksTest < ActiveSupport::TestCase
     should "send the new auth_bypass_id to Fact Check Manager" do
       Rake::Task["fact_check:revoke_and_renew_draft_links"].reenable
 
-      Rake::Task["fact_check:revoke_and_renew_draft_links"].invoke(@draft_edition.id.to_s)
+      capture_io { Rake::Task["fact_check:revoke_and_renew_draft_links"].invoke(@draft_edition.id.to_s) }
 
       assert_requested :patch, %r{/api/requests/publisher/#{@draft_edition.id}},
                        body: hash_including(draft_auth_bypass_id: @draft_edition.reload.auth_bypass_id)
@@ -50,8 +50,11 @@ class RevokeAndRenewDraftLinksTest < ActiveSupport::TestCase
       missing_id = SecureRandom.uuid
       auth_bypass_id = @draft_edition.auth_bypass_id
 
-      error = assert_raises(SystemExit) do
-        Rake::Task["fact_check:revoke_and_renew_draft_links"].invoke(@draft_edition.id.to_s, missing_id)
+      error = nil
+      capture_io do
+        error = assert_raises(SystemExit) do
+          Rake::Task["fact_check:revoke_and_renew_draft_links"].invoke(@draft_edition.id.to_s, missing_id)
+        end
       end
       assert_equal "No editions found for edition ids: #{missing_id}", error.message
       assert_not_equal auth_bypass_id, @draft_edition.reload.auth_bypass_id
