@@ -411,6 +411,15 @@ class PublicationsPageTest < IntegrationTest
         assert_not page.has_css?(".govuk-table__cell", text: @other_user.name)
       end
 
+      should "not have internal names in assignee list" do
+        internal_users = create_internal_users
+
+        visit find_content_path
+        internal_users.each do |internal_user|
+          assert_not page.has_text? internal_user.name
+        end
+      end
+
       should "return 0 items when no editions match the filter criteria" do
         @draft_edition = FactoryBot.create(:guide_edition, :draft, title: "Draft edition", updated_at: 1.day.ago, assigned_to: @user)
         @ready_edition = FactoryBot.create(:transaction_edition, :ready, title: "Ready edition", updated_at: 4.days.ago, assigned_to: @other_user)

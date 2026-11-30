@@ -40,8 +40,7 @@ class FilteredEditionsPresenter
   def assignee_options
     options = [{ text: "All assignees", value: "", selected: @assigned_to_filter.blank? }]
     options << { text: "#{@user.name} (You)", value: @user.id, selected: @assigned_to_filter == @user.id.to_s }
-
-    User.enabled.excluding(@user).alphabetized.each do |assignee|
+    User.enabled.excluding_internal.excluding(@user).alphabetized.each do |assignee|
       options << { text: assignee.name, value: assignee.id, selected: @assigned_to_filter == assignee.id.to_s }
     end
 

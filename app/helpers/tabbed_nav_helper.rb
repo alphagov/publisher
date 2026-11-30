@@ -97,8 +97,9 @@ private
       items << { value: "none", text: "None" }
       items << :or
     end
-    User.enabled.order([:name]).each do |user|
-      items << { value: user.id, text: user.name } unless user.name == edition.assignee || !user.has_editor_permissions?(edition)
+    User.enabled.excluding_internal.order([:name]).each do |user|
+      items << { value: user.id, text: user.name } unless
+        user.name == edition.assignee || !user.has_editor_permissions?(edition)
     end
     items
   end
@@ -110,7 +111,7 @@ private
       items << { value: "none", text: "None" }
       items << :or
     end
-    User.enabled.order(name: :asc).each do |user|
+    User.enabled.excluding_internal.order(name: :asc).each do |user|
       items << { value: user.name, text: user.name } unless user.name.to_s == edition.reviewer || !user.has_editor_permissions?(edition)
     end
     items
