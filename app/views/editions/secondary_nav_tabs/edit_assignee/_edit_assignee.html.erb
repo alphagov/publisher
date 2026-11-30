@@ -10,12 +10,12 @@
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <%= tag.div(**component_helper.all_attributes) do %>
-        <%= render "govuk_publishing_components/components/radio", {
+        <%= render "govuk_publishing_components/components/select_with_search", {
+          id: "js-ga4-redact",
           name: radio_name,
-          heading: "Choose a person to assign",
           visually_hidden_heading: true,
-          items: available_assignees,
-          classes: "js-ga4-redact",
+          label: "Assign to",
+          options: available_assignees
         } %>
       <% end %>
     </div>

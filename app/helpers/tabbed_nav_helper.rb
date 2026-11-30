@@ -93,9 +93,8 @@ private
   def available_assignee_items(edition)
     items = []
     unless edition.assignee.nil?
-      items << { value: edition.assigned_to_id, text: edition.assignee, checked: true }
+      items << { value: edition.assigned_to_id, text: edition.assignee, selected: true }
       items << { value: "none", text: "None" }
-      items << :or
     end
     User.enabled.order([:name]).each do |user|
       items << { value: user.id, text: user.name } unless user.name == edition.assignee || !user.has_editor_permissions?(edition)
