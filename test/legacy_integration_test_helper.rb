@@ -2,6 +2,7 @@ require "test_helper"
 require "capybara/rails"
 require "capybara-select-2"
 require "support/govuk_test"
+require "support/capybara_chrome_reset"
 
 class LegacyIntegrationTest < ActionDispatch::IntegrationTest
   include Capybara::DSL
