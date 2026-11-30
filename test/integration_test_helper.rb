@@ -3,6 +3,7 @@ require "capybara/minitest"
 require "capybara/rails"
 require "capybara-select-2"
 require "support/govuk_test"
+require "support/capybara_chrome_reset"
 
 class IntegrationTest < ActionDispatch::IntegrationTest
   include Capybara::DSL
