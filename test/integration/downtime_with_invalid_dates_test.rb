@@ -66,13 +66,13 @@ class DowntimeWithInvalidDates < IntegrationTest
     assert page.has_field?("downtime[start_time(1i)]", with: start_time.year.to_s)
     assert page.has_field?("downtime[start_time(2i)]", with: start_time.month.to_s)
     assert page.has_field?("downtime[start_time(3i)]", with: start_time.day.to_s)
-    assert page.has_field?("downtime[start_time(4i)]", with: start_time.hour.to_s)
-    assert page.has_field?("downtime[start_time(5i)]", with: start_time.min.to_s)
+    assert page.has_field?("downtime[start_time(4i)]", with: start_time.hour.to_s.rjust(2, "0"))
+    assert page.has_field?("downtime[start_time(5i)]", with: start_time.min.to_s.rjust(2, "0"))
     assert page.has_field?("downtime[end_time(1i)]", with: end_time.year.to_s)
     assert page.has_field?("downtime[end_time(2i)]", with: end_time.month.to_s)
     assert page.has_field?("downtime[end_time(3i)]", with: end_time.day.to_s)
-    assert page.has_field?("downtime[end_time(4i)]", with: end_time.hour.to_s)
-    assert page.has_field?("downtime[end_time(5i)]", with: end_time.min.to_s)
+    assert page.has_field?("downtime[end_time(4i)]", with: end_time.hour.to_s.rjust(2, "0"))
+    assert page.has_field?("downtime[end_time(5i)]", with: end_time.min.to_s.rjust(2, "0"))
   end
 
   test "Rescheduling downtime with missing day field" do
@@ -104,8 +104,12 @@ class DowntimeWithInvalidDates < IntegrationTest
     fill_in "downtime[#{prefix}_time(3i)]", with: time.day.to_s
     fill_in "downtime[#{prefix}_time(2i)]", with: time.month.to_s
     fill_in "downtime[#{prefix}_time(1i)]", with: time.year.to_s
-    fill_in "downtime[#{prefix}_time(4i)]", with: time.hour.to_s
-    fill_in "downtime[#{prefix}_time(5i)]", with: time.min.to_s
+    within :css, "select[name='downtime[#{prefix}_time(4i)]']" do
+      select time.hour.to_s.rjust(2, "0")
+    end
+    within :css, "select[name='downtime[#{prefix}_time(5i)]']" do
+      select time.min.to_s.rjust(2, "0")
+    end
   end
 
   def create_downtime
