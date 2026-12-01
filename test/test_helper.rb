@@ -25,6 +25,10 @@ require "support/signon_api_helpers"
 require "govuk_schemas/assert_matchers"
 require "govuk_sidekiq/testing"
 
+# Sidekiq logs "connecting to Redis" at INFO when it lazily builds its client pool
+# (on the first perform_async in each process), even though inline mode never connects.
+Sidekiq.default_configuration.logger.level = Logger::WARN
+
 WebMock.disable_net_connect!(allow_localhost: true)
 Rails.application.load_tasks if Rake::Task.tasks.empty?
 Rake::Task["db:test:prepare"].invoke
