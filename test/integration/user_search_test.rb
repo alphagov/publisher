@@ -110,7 +110,7 @@ class UserSearchTest < LegacyIntegrationTest
   end
 
   test "doesn't show disabled users in 'Filter by user' select box" do
-    disabled_user = FactoryBot.create(:disabled_user)
+    disabled_user = FactoryBot.create(:user, :disabled)
 
     visit "/user_search"
 
