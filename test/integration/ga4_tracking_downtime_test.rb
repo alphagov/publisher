@@ -56,11 +56,11 @@ class Ga4DowntimeTest < JavascriptIntegrationTest
     end
 
     should "push the correct values to the dataLayer when a form error is triggered" do
-      within all(".gem-c-date-input")[0] do
+      within all(".gem-c-datetime-fields")[0] do
         fill_in "Day", with: ""
       end
 
-      within all(".gem-c-date-input")[2] do
+      within all(".gem-c-datetime-fields")[1] do
         fill_in "Day", with: ""
       end
 
