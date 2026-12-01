@@ -803,11 +803,26 @@ class Ga4TrackingEditTest < JavascriptIntegrationTest
       fill_in "Day", with: "1"
       fill_in "Month", with: "12"
       fill_in "Year", with: "2026"
-      fill_in "Hour", with: "09"
-      fill_in "Minute", with: "01"
+
+      # fill_in "Hour", with: "09"
+
+      within :css, "select[name='publish_at_4i']" do
+        select "09"
+      end
+
+      # fill_in "Minute", with: "01"
+
+      within :css, "select[name='publish_at_5i']" do
+        select "01"
+      end
+
       click_button "Schedule"
 
       event_data = get_event_data
+
+      puts "++event_data++"
+      puts event_data
+      puts "++++"
 
       assert_equal "select", event_data[0]["action"]
       assert_equal "select_content", event_data[0]["event_name"]
