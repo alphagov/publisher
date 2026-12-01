@@ -137,12 +137,6 @@ private
     errors.add(:deadline, "Enter a deadline") if deadline.blank?
   end
 
-  # def split_email_addresses
-  #   return if email_addresses.blank?
-
-  #   email_addresses.split(Regexp.union(",", ";")).map(&:strip)
-  # end
-
   def current_content_presenter
     @current_content_presenter ||= EditionPresenterFactory.get_presenter(edition)
   end
