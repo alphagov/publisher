@@ -115,14 +115,7 @@ class TaggingController < InheritedResources::Base
 
   def organisations_page
     @tagging_update_form_values = build_tagging_form_values_from_publishing_api
-
-    @linkables = Tagging::Linkables.new.organisations.map do |linkable|
-      {
-        text: linkable[0],
-        value: linkable[1],
-        selected: @tagging_update_form_values.organisations&.include?(linkable[1]),
-      }
-    end
+    @linkables = retrieve_organisation_details
 
     render "secondary_nav_tabs/tagging_organisations_page"
   rescue StandardError => e
@@ -210,6 +203,28 @@ private
 
   def organisations_update_params
     params.require(:tagging_tagging_update_form).permit(:previous_version, organisations: [])
+  end
+
+  def retrieve_organisation_details
+    Tagging::Organisations.new.organisations.map do |linkable|
+      {
+        text: organisation_label(linkable),
+        value: linkable[:content_id],
+        selected: @tagging_update_form_values.organisations&.include?(linkable[:content_id]),
+      }
+    end
+  end
+
+  # In place to avoid newline issues in GA4
+  def organisation_label(linkable)
+    acronym = linkable[:acronym].presence
+    acronym = nil if acronym == linkable[:title]
+
+    [
+      linkable[:title],
+      ("(#{acronym})" if acronym),
+      ("(draft)" if linkable[:state] == "draft"),
+    ].compact.join(" ")
   end
 
   def related_content_reorder_params
