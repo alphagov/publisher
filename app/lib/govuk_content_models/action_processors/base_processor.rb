@@ -39,12 +39,14 @@ module GovukContentModels
         new_action = edition.new_action(actor, action_name, action_attributes || {})
         edition.denormalise_users!
         notify_about_event(new_action)
+        new_action
       end
 
       def record_action_without_validation
         new_action = edition.new_action_without_validation(actor, action_name, action_attributes || {})
         edition.denormalise_users!
         notify_about_event(new_action)
+        new_action
       end
 
       def requester_different?
@@ -57,9 +59,7 @@ module GovukContentModels
 
     private
 
-      def notify_about_event(new_action)
-        EventNotifierService.any_action(new_action)
-      end
+      def notify_about_event(_new_action); end
     end
   end
 end

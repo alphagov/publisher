@@ -14,14 +14,6 @@ class EventMailerTest < ActionMailer::TestCase
     [guide, email]
   end
 
-  def action_email(action_name)
-    guide = FactoryBot.create(:guide_edition, title: "Test Guide 2")
-    requester = User.new(name: "Testing Person")
-    requester.save!
-    action = guide.actions.create!(request_type: action_name, requester:)
-    EventMailer.any_action(action, ["fake@not-a-real-email-address"])
-  end
-
   def publisher_and_guide
     user = FactoryBot.create(:user, :govuk_editor, uid: "123", name: "Ben")
     other_user = FactoryBot.create(:user, :govuk_editor, uid: "321", name: "James")
@@ -53,24 +45,8 @@ class EventMailerTest < ActionMailer::TestCase
   test "a guide should not send an email if creating a new edition fails" do
     user, guide = publisher_and_guide
     edition = guide.published_edition
-    EventMailer.expects(:any_action).never
     edition.expects(:build_clone).returns(false)
     assert_not user.new_version(edition)
-  end
-
-  test "should send an email on fact check received" do
-    user = FactoryBot.create(:user, :govuk_editor, name: "Ben")
-    guide = user.create_edition(
-      :guide,
-      panopticon_id: FactoryBot.create(:artefact).id,
-      overview: "My Overview",
-      title: "My Title",
-      slug: "my-title-b",
-    )
-
-    EventMailer.expects(:any_action).returns(mock("event email", deliver_now: nil))
-    EventMailer.expects(:any_action).returns(mock("event email", deliver_now: nil))
-    receive_fact_check(user, guide)
   end
 
   context ".skip_review" do
@@ -80,15 +56,6 @@ class EventMailerTest < ActionMailer::TestCase
       request_review(user, guide)
       EventMailer.expects(:skip_review).returns(mock("event email", deliver_now: nil))
       skip_review(user, guide)
-    end
-  end
-
-  context "any_action" do
-    context "Setting the subject" do
-      should "set a subject containing the description" do
-        email = action_email(Action::APPROVE_REVIEW)
-        assert_equal email.subject, "[PUBLISHER] Okayed for publication: \"Test Guide 2\" (Guide) by Testing Person"
-      end
     end
   end
 end

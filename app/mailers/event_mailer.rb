@@ -4,13 +4,6 @@ class EventMailer < ApplicationMailer
   helper(PathsHelper)
   helper(WorkingDaysHelper)
 
-  def any_action(action, recipient_email)
-    @action = action
-    @preview_url = preview_edition_path(@action.edition)
-    subject = "[PUBLISHER] #{describe_action(@action)}"
-    view_mail(template_id, to: recipient_email, subject:)
-  end
-
   def skip_review(action, recipient_email)
     @action = action
     @edition = action.edition

@@ -1,14 +1,4 @@
 class EventNotifierService
-  def self.any_action(action, mailer: EventMailer)
-    recipient_emails = (EMAIL_GROUPS[:citizen] + EMAIL_GROUPS[:business]).uniq
-
-    emails = recipient_emails.map do |recipient_email|
-      mailer.any_action(action, recipient_email)
-    end
-
-    emails.map(&:deliver_now)
-  end
-
   def self.skip_review(action, mailer: EventMailer)
     recipient_emails = EMAIL_GROUPS[:force_publish_alerts]
 
