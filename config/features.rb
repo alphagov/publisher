@@ -26,5 +26,8 @@ Flipflop.configure do
     feature :fact_check_manager_api,
             default: true,
             description: "Sends fact check requests through fact-check-manager instead of email. Pinned on"
+    feature :design_system_edit_phase_5,
+            default: false,
+            description: "Update the 'Simple smart answers' pages to use the GOV.UK Design System"
   end
 end

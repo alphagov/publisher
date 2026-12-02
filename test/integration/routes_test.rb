@@ -93,6 +93,24 @@ class RoutesTest < IntegrationTest
     end
   end
 
+  context "phase 5 content types" do
+    setup do
+      @edition = FactoryBot.create(:simple_smart_answer_edition)
+    end
+
+    should "route to editions controller with phase 3a enabled" do
+      @test_strategy.switch!(:design_system_edit_phase_5, true)
+
+      assert_editions_controller
+    end
+
+    should "route to legacy editions controller with phase 3a disabled" do
+      @test_strategy.switch!(:design_system_edit_phase_5, false)
+
+      assert_legacy_editions_controller
+    end
+  end
+
   def assert_editions_controller
     assert_routing("/editions/#{@edition.id}", controller: "editions", action: "show", id: @edition.id.to_s)
   end
