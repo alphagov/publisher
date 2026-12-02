@@ -820,9 +820,9 @@ class Ga4TrackingEditTest < JavascriptIntegrationTest
 
       event_data = get_event_data
 
-      puts "++event_data++"
-      puts event_data
-      puts "++++"
+      # puts "++event_data++"
+      # puts event_data
+      # puts "++++"
 
       assert_equal "select", event_data[0]["action"]
       assert_equal "select_content", event_data[0]["event_name"]
@@ -841,16 +841,23 @@ class Ga4TrackingEditTest < JavascriptIntegrationTest
       assert_equal "select", event_data[2]["action"]
       assert_equal "select_content", event_data[2]["event_name"]
       assert_equal "Publication time", event_data[2]["section"]
-      assert_equal "09/01", event_data[2]["text"]
+      assert_equal "09", event_data[2]["text"]
       assert_equal "3", event_data[2]["index"]["index_section"]
       assert_equal "3", event_data[2]["index"]["index_section_count"]
 
-      assert_equal "Save", event_data[3]["action"]
-      assert_equal "form_response", event_data[3]["event_name"]
-      assert_equal "Edit - Schedule publication", event_data[3]["section"]
-      assert_equal "{\"Comment (optional)\":\"26\",\"Publication date - Day\":\"1\",\"Publication date - Month\":\"12\",\"Publication date - Year\":\"2026\",\"Publication time - Hour\":\"09\",\"Publication time - Minute\":\"01\"}", event_data[3]["text"]
-      assert_equal "Answer", event_data[3]["tool_name"]
-      assert_equal "edit", event_data[3]["type"]
+      assert_equal "select", event_data[3]["action"]
+      assert_equal "select_content", event_data[3]["event_name"]
+      assert_equal "Publication time", event_data[3]["section"]
+      assert_equal "01", event_data[3]["text"]
+      assert_equal "3", event_data[3]["index"]["index_section"]
+      assert_equal "3", event_data[3]["index"]["index_section_count"]
+
+      assert_equal "Save", event_data[4]["action"]
+      assert_equal "form_response", event_data[4]["event_name"]
+      assert_equal "Edit - Schedule publication", event_data[4]["section"]
+      assert_equal "{\"Comment (optional)\":\"26\",\"Publication date - Day\":\"1\",\"Publication date - Month\":\"12\",\"Publication date - Year\":\"2026\",\"Publication time - Hour\":\"09\",\"Publication time - Minute\":\"01\"}", event_data[4]["text"]
+      assert_equal "Answer", event_data[4]["tool_name"]
+      assert_equal "edit", event_data[4]["type"]
     end
   end
 
