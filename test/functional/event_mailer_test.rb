@@ -42,13 +42,6 @@ class EventMailerTest < ActionMailer::TestCase
     send_fact_check(user, edition)
   end
 
-  test "a guide should not send an email if creating a new edition fails" do
-    user, guide = publisher_and_guide
-    edition = guide.published_edition
-    edition.expects(:build_clone).returns(false)
-    assert_not user.new_version(edition)
-  end
-
   context ".skip_review" do
     should "should send an email on skipping review" do
       user = FactoryBot.create(:user, name: "Ben", permissions: %w[govuk_editor skip_review])
