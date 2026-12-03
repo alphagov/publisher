@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :local_transaction_edition, class: "Edition" do
+  factory :local_transaction_edition, parent: :edition_base do
     title { "New Title" }
 
     transient do
@@ -31,7 +31,7 @@ FactoryBot.define do
       )
     end
 
-    panopticon_id { create(:artefact, kind: "local_transaction")&.id }
+    panopticon_id { create(:artefact, kind: "local_transaction").id }
 
     lgsl_code { create(:local_service).lgsl_code }
     lgil_code { 1 }

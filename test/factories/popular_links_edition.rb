@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :popular_links, class: "Edition" do
+  factory :popular_links, parent: :edition_base do
     title { "Homepage Popular Links" }
     auth_bypass_id { SecureRandom.uuid }
 

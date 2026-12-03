@@ -1,89 +1,7 @@
 FactoryBot.define do
-  trait :scheduled_for_publishing do
-    state { "scheduled_for_publishing" }
-    publish_at { 1.day.from_now }
-  end
-
-  trait :published do
-    state { "published" }
-  end
-
-  trait :ready do
-    state { "ready" }
-  end
-
-  trait :fact_check do
-    state { "fact_check" }
-  end
-
-  trait :fact_check_received do
-    state { "fact_check_received" }
-  end
-
-  trait :in_review do
-    state { "in_review" }
-    review_requested_at { Time.zone.now }
-  end
-
-  trait :draft do
-    state { "draft" }
-  end
-
-  trait :archived do
-    state { "archived" }
-  end
-
-  trait :amends_needed do
-    state { "amends_needed" }
-  end
-
-  trait :with_link_check_report do
-    transient do
-      batch_id { 1 }
-      link_uris { [] }
-    end
-
-    link_check_reports do
-      [build(
-        :link_check_report,
-        :with_links,
-        batch_id:,
-        link_uris:,
-      )]
-    end
-  end
-
-  factory :edition do
-    transient do
-      body { "Some body text" }
-    end
-
-    editionable do
-      build(:create_answer, body:)
-    end
-
-    sequence(:version_number)
-
-    panopticon_id do
-      a = create(:artefact, kind: kind_for_artefact)
-      a.id
-    end
-
-    sequence(:slug) { |n| "slug-#{n}" }
-    sequence(:title) { |n| "A key answer to your question #{n}" }
-
-    after :build do |ed, evaluator|
-      if !evaluator.version_number.nil?
-        ed.version_number = evaluator.version_number
-      elsif (previous = ed.series.order(version_number: "desc").first)
-        ed.version_number = previous.version_number + 1
-      end
-    end
-
-    trait :auth_bypass_id do
-      auth_bypass_id { SecureRandom.uuid }
-    end
-
+  # Holds the traits shared by every Edition-backed factory. It sets no
+  # attributes, so it is only meant to be used as a `parent:`.
+  factory :edition_base, class: "Edition" do
     trait :welsh do
       panopticon_id { create(:artefact, language: "cy", kind: kind_for_artefact).id }
     end
@@ -141,8 +59,60 @@ FactoryBot.define do
       state { "draft" }
     end
 
-    trait :with_body do
+    trait :archived do
+      state { "archived" }
+    end
+
+    trait :amends_needed do
+      state { "amends_needed" }
+    end
+
+    trait :with_link_check_report do
+      transient do
+        batch_id { 1 }
+        link_uris { [] }
+      end
+
+      link_check_reports do
+        [build(
+          :link_check_report,
+          :with_links,
+          batch_id:,
+          link_uris:,
+        )]
+      end
+    end
+  end
+
+  factory :edition, parent: :edition_base do
+    transient do
       body { "Some body text" }
+    end
+
+    editionable do
+      build(:create_answer, body:)
+    end
+
+    sequence(:version_number)
+
+    panopticon_id do
+      a = create(:artefact, kind: kind_for_artefact)
+      a.id
+    end
+
+    sequence(:slug) { |n| "slug-#{n}" }
+    sequence(:title) { |n| "A key answer to your question #{n}" }
+
+    after :build do |ed, evaluator|
+      if !evaluator.version_number.nil?
+        ed.version_number = evaluator.version_number
+      elsif (previous = ed.series.order(version_number: "desc").first)
+        ed.version_number = previous.version_number + 1
+      end
+    end
+
+    trait :auth_bypass_id do
+      auth_bypass_id { SecureRandom.uuid }
     end
 
     trait :is_major_change do

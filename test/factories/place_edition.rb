@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :place_edition, class: "Edition" do
+  factory :place_edition, parent: :edition_base do
     title { "Far far away" }
 
     transient do
@@ -19,7 +19,7 @@ FactoryBot.define do
       )
     end
 
-    panopticon_id { create(:artefact, kind: "place")&.id }
+    panopticon_id { create(:artefact, kind: "place").id }
 
     sequence(:version_number)
   end

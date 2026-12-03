@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :completed_transaction_edition, class: "Edition" do
+  factory :completed_transaction_edition, parent: :edition_base do
     sequence(:slug) { |n| "done/slug-#{n}" }
     sequence(:version_number)
 

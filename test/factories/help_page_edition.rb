@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :help_page_edition, class: "Edition" do
+  factory :help_page_edition, parent: :edition_base do
     title { "New Title" }
 
     transient do

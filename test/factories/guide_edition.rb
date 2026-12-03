@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :guide_edition, class: "Edition" do
+  factory :guide_edition, parent: :edition_base do
     title { "New Title" }
 
     transient do
@@ -14,49 +14,29 @@ FactoryBot.define do
     state { "draft" }
 
     sequence(:version_number)
-
-    trait :welsh do
-      panopticon_id { create(:artefact, language: "cy", kind: kind_for_artefact).id }
-    end
   end
 
   factory :create_guide, class: "GuideEdition" do
   end
 
   factory :guide_edition_with_two_parts, parent: :guide_edition do
-    after :build do |guide_edition|
-      guide_edition.parts.build(
-        title: "PART !",
-        body: "This is some version text.",
-        slug: "part-one",
-        order: 1,
-      )
-      guide_edition.parts.build(
-        title: "PART !!",
-        body: "This is some more version text.",
-        slug: "part-two",
-        order: 2,
-      )
+    transient do
+      mongo_ids { false }
+    end
+
+    after :build do |guide_edition, evaluator|
+      [
+        { title: "PART !", body: "This is some version text.", slug: "part-one", order: 1 },
+        { title: "PART !!", body: "This is some more version text.", slug: "part-two", order: 2 },
+      ].each.with_index(1) do |attributes, index|
+        attributes[:mongo_id] = "MongoIsNoMore#{index}" if evaluator.mongo_ids
+        guide_edition.parts.build(attributes)
+      end
     end
   end
 
-  factory :guide_edition_and_parts_have_mongo_ids, parent: :guide_edition do
-    after :build do |guide_edition|
-      guide_edition.parts.build(
-        title: "PART !",
-        body: "This is some version text.",
-        slug: "part-one",
-        order: 1,
-        mongo_id: "MongoIsNoMore1",
-      )
-      guide_edition.parts.build(
-        title: "PART !!",
-        body: "This is some more version text.",
-        slug: "part-two",
-        order: 2,
-        mongo_id: "MongoIsNoMore2",
-      )
-    end
+  factory :guide_edition_and_parts_have_mongo_ids, parent: :guide_edition_with_two_parts do
+    mongo_ids { true }
   end
 
   factory :guide_edition_with_two_govspeak_parts, parent: :guide_edition do
