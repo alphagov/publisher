@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :answer_edition, class: "Edition" do
+  factory :answer_edition, parent: :edition_base do
     title { "New Title" }
 
     transient do
@@ -13,10 +13,6 @@ FactoryBot.define do
     sequence(:version_number)
 
     panopticon_id { create(:artefact, kind: "answer").id }
-
-    trait :welsh do
-      panopticon_id { create(:artefact, language: "cy", kind: kind_for_artefact).id }
-    end
   end
 
   factory :create_answer, class: "AnswerEdition" do
