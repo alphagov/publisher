@@ -142,10 +142,12 @@ govuk-docker run publisher-lite bundle exec rake
 
 Maps out the transitions between states for the `Edition` class. These transitions are defined in the [workflow](app/models/workflow.rb) module.
 A diagram of the current state machine can be seen here: [state machine diagram](docs/state_machines/state_machine_diagram_for_edition.png).
+You will need to run `brew install graphviz` if you do not already have graphviz installed.
+You need to run this command locally, not in the docker container.
 The diagram can be (re)generated using the [state_machines-graphviz gem](https://github.com/state-machines/state_machines-graphviz), by doing:
 
 ```sh
-govuk-docker run publisher-lite bundle exec rake state_machines:draw CLASS=Edition TARGET=docs
+bundle exec rake state_machines:draw CLASS=Edition TARGET=docs
 ```
 
 This will generate a diagram in the `docs/state_machines` folder.
