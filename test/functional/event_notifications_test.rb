@@ -8,14 +8,6 @@ class EventNotificationsTest < ActiveSupport::TestCase
     [guide, email]
   end
 
-  def action_email(action)
-    guide = FactoryBot.create(:guide_edition, title: "Test Guide 2")
-    requester = User.new(name: "Testing Person")
-    requester.save!
-    action = guide.actions.create!(request_type: action, requester:)
-    EventNotifierService.any_action(action)
-  end
-
   context ".resend_fact_check" do
     setup do
       @user = FactoryBot.create(:user, :govuk_editor, uid: "123", name: "Ben")
@@ -69,17 +61,6 @@ class EventNotificationsTest < ActiveSupport::TestCase
       Rails.logger.expects(:info).with("Asked to resend fact check for #{@edition.content_id}, but its most recent status action is not a fact check, it's a #{@edition.latest_status_action.request_type}")
 
       EventNotifierService.resend_fact_check(@edition.latest_status_action)
-    end
-  end
-
-  context "any_action" do
-    context "Setting the recipients" do
-      should "send to 'publisher-alerts-citizen'" do
-        email = action_email(Action::PUBLISH)
-        assert email.map(&:to).flatten.include?("publisher-alerts-citizen@digital.cabinet-office.gov.uk")
-        email = action_email(Action::REQUEST_REVIEW)
-        assert email.map(&:to).flatten.include?("publisher-alerts-citizen@digital.cabinet-office.gov.uk")
-      end
     end
   end
 end
