@@ -109,6 +109,13 @@ class ActiveSupport::TestCase
     login_as(@user)
   end
 
+  # Users that we need for internal tasks but should not be publicly visible
+  def create_internal_users
+    [FactoryBot.create(:user, name: "Content Modelling E2E User", permissions: %w[signin govuk_editor]),
+     FactoryBot.create(:user, name: "Signon API Client (permission and suspension updater)", permissions: %w[signin govuk_editor]),
+     FactoryBot.create(:user, name: "Smokey (test user)", permissions: %w[signin govuk_editor])]
+  end
+
   alias_method :login_as_stub_user, :login_as_govuk_editor
 
   include GdsApi::TestHelpers::PublishingApi

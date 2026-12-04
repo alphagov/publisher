@@ -131,6 +131,17 @@ class EditionEditAssigneeTest < IntegrationTest
         assert_equal(page.current_path, "/editions/#{@draft_edition.id}")
       end
 
+      should "not include internal user account names" do
+        user = FactoryBot.create(:user, :govuk_editor)
+        internal_users = create_internal_users
+        @govuk_editor.assign(@draft_edition, user)
+
+        visit current_path
+        internal_users.each do |internal_user|
+          assert_not page.has_text?(internal_user.name)
+        end
+      end
+
       should "navigate to editions edit page when 'Cancel' link is clicked" do
         click_link("Cancel")
         assert_equal(page.current_path, "/editions/#{@draft_edition.id}")

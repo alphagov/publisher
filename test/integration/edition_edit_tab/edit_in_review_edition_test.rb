@@ -430,6 +430,16 @@ class EditInReviewEditionTest < IntegrationTest
               assert page.has_no_css?("input[value='none']")
             end
           end
+
+          should "not include internal user account names" do
+            internal_users = create_internal_users
+            edition_no_reviewer = FactoryBot.create(:edition, :in_review, reviewer: nil)
+
+            visit edit_reviewer_edition_path(edition_no_reviewer)
+            internal_users.each do |internal_user|
+              assert_not page.has_text?(internal_user.name)
+            end
+          end
         end
       end
     end
