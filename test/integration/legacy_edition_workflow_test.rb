@@ -35,7 +35,7 @@ class LegacyEditionWorkflowTest < LegacyJavascriptIntegrationTest
   end
 
   test "doesn't show disabled users in 'Assigned to' select box" do
-    disabled_user = FactoryBot.create(:disabled_user)
+    disabled_user = FactoryBot.create(:user, :disabled)
 
     visit_edition @simple_smart_answer
 
