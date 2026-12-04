@@ -40,7 +40,7 @@ gem "rest-client", require: false
 gem "select2-rails", "~> 3.5.9" # Updating this will mean updating the styling as 4 & > have a new approach to class names.
 gem "sentry-sidekiq"
 gem "sprockets-rails"
-gem "state_machines"
+gem "state_machines", "~> 0.305.0"
 gem "state_machines-activerecord"
 gem "strip_attributes"
 gem "terser"
