@@ -28,9 +28,6 @@ window.GOVUK.analyticsGa4.analyticsModules = window.GOVUK.analyticsGa4.analytics
   }
 
   Ga4FormSetup.prototype.addDataAttributes = function (form) {
-    console.log('addDataAttributes!')
-    console.log('form: ', form)
-
     const section = form.closest('[data-ga4-section]').getAttribute('data-ga4-section')
     const toolName = form.closest('[data-ga4-tool-name]').getAttribute('data-ga4-tool-name')
     let type
@@ -65,15 +62,23 @@ window.GOVUK.analyticsGa4.analyticsModules = window.GOVUK.analyticsGa4.analytics
 
     // If the form contains date-input components add ga4-form-section data-attributes
     const dateInputs = form.querySelectorAll('.govuk-date-input')
-    console.log('dateInputs:', dateInputs)
 
     Array.from(dateInputs).forEach(function (dateInput) {
       const fieldset = dateInput.closest('fieldset') || dateInput.getElementsByTagName('fieldset')[0]
-      console.log('fieldset: ', fieldset)
 
       if (fieldset) {
         fieldset.setAttribute('data-ga4-form-section', fieldset.querySelector('legend').textContent)
       }
+    })
+
+    // If the form contains datetime-fields components add required attributes
+    // This is temporary because this is a new component and is not yet fully integrated into the tracking modules
+    // This will require some further discussion to determine the desired tracking values for the component
+    // So that it can be tracked by the GA4 Form Tracker module we need to add a `govuk-date-input` class to the time inputs
+    const dateTimeFields = form.querySelectorAll('.gem-c-datetime-fields')
+
+    Array.from(dateTimeFields).forEach(function (dateTimeField) {
+      dateTimeField.querySelector('.gem-c-datetime-fields__date-time-wrapper').classList.add('govuk-date-input')
     })
 
     // If the form contains sections for redaction add required data-attributes
@@ -108,8 +113,6 @@ window.GOVUK.analyticsGa4.analyticsModules = window.GOVUK.analyticsGa4.analytics
   // set the "ga4-form-use-select-count" data-attribute
   // when multiple selections are made
   Ga4FormSetup.prototype.setUpMultipleSelect = function (form) {
-    console.log('setUpMultipleSelect!')
-
     const select = form.querySelector('select')
     let optionsSelected = []
 
