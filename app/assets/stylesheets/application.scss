@@ -1,8 +1,6 @@
-// $govuk-page-width: 1140px;
-
-// GOVUK Design System
-// @import 'govuk_publishing_components/specific-components';
-@use "govuk_publishing_components/base";
+@use "govuk_publishing_components/base" with (
+  $govuk-page-width: 1140px
+);
 @use "govuk_publishing_components/core";
 
 @use "govuk_publishing_components/lib"; // may not be needed

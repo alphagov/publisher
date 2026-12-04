@@ -1,3 +1,8 @@
+@use "govuk_publishing_components/base" as *;
+@use "govuk_publishing_components/core" as *;
+@use "govuk_publishing_components/components/back-link";
+@use "govuk_publishing_components/components/input";
+
 // stylelint-disable selector-no-qualifying-type
 .edit {
   &--button-back-link {
