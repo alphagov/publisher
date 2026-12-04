@@ -442,7 +442,6 @@ GEM
       mime-types-data (~> 3.2025, >= 3.2025.0507)
     mime-types-data (3.2026.1103)
     mini_mime (1.1.5)
-    mini_portile2 (2.8.9)
     minitest (5.27.0)
     minitest-reporters (1.8.0)
       ansi
@@ -474,9 +473,6 @@ GEM
       net-protocol
     netrc (0.11.0)
     nio4r (2.7.5)
-    nokogiri (1.19.7)
-      mini_portile2 (~> 2.8.2)
-      racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.19.7-arm64-darwin)
@@ -1038,7 +1034,7 @@ DEPENDENCIES
   shoulda
   simplecov
   sprockets-rails
-  state_machines
+  state_machines (~> 0.305.0)
   state_machines-activerecord
   state_machines-graphviz
   strip_attributes
