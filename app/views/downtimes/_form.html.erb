@@ -21,11 +21,11 @@
   },
   hour: {
     name: "downtime[start_time(4i)]",
-    value: @downtime.start_time&.hour.to_i || nil,
+    value: params.dig("downtime", "start_time(4i)").present? ? params.dig("downtime", "start_time(4i)").to_i : @downtime.start_time&.hour.to_i,
   },
   minute: {
     name: "downtime[start_time(5i)]",
-    value: @downtime.start_time&.min.to_i || nil,
+    value: params.dig("downtime", "start_time(5i)").present? ? params.dig("downtime", "start_time(5i)").to_i : @downtime.start_time&.min.to_i,
   },
 } %>
 
@@ -46,15 +46,15 @@
   day: {
     name: "downtime[end_time(3i)]",
     value: params.dig("downtime", "end_time(3i)") || @downtime.end_time&.day,
-    id: "downtime_end_time"
+    id: "downtime_end_time",
   },
   hour: {
     name: "downtime[end_time(4i)]",
-    value: @downtime.end_time&.hour.to_i || nil,
+    value: params.dig("downtime", "end_time(4i)").present? ? params.dig("downtime", "end_time(4i)").to_i : @downtime.end_time&.hour.to_i,
   },
   minute: {
     name: "downtime[end_time(5i)]",
-    value: @downtime.end_time&.min.to_i || nil,
+    value: params.dig("downtime", "end_time(5i)").present? ? params.dig("downtime", "end_time(5i)").to_i : @downtime.end_time&.min.to_i,
   },
 } %>
 
