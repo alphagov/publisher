@@ -265,7 +265,7 @@ class FilteredEditionsPresenterTest < ActiveSupport::TestCase
     end
 
     should "not include disabled users" do
-      disabled_user = FactoryBot.create(:user, name: "disabled user", disabled: true)
+      disabled_user = FactoryBot.create(:user, :disabled, name: "disabled user")
       a_user = a_gds_user
 
       assignee_options = FilteredEditionsPresenter.new(a_user).assignee_options
