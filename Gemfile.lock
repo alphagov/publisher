@@ -175,6 +175,9 @@ GEM
       sass-embedded (~> 1.63)
     date (3.6.0)
     declarative (0.0.20)
+    diagram (0.4.0)
+      json
+      zeitwerk (>= 2.6)
     diffy (3.4.4)
     domain_name (0.7.20261117)
     drb (2.2.3)
@@ -442,7 +445,6 @@ GEM
       mime-types-data (~> 3.2025, >= 3.2025.0507)
     mime-types-data (3.2026.1103)
     mini_mime (1.1.5)
-    mini_portile2 (2.8.9)
     minitest (5.27.0)
     minitest-reporters (1.8.0)
       ansi
@@ -474,9 +476,6 @@ GEM
       net-protocol
     netrc (0.11.0)
     nio4r (2.7.5)
-    nokogiri (1.19.7)
-      mini_portile2 (~> 2.8.2)
-      racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.19.7-arm64-darwin)
@@ -920,7 +919,7 @@ GEM
       actionpack (>= 6.1)
       activesupport (>= 6.1)
       sprockets (>= 3.0.0)
-    state_machines (0.305.0)
+    state_machines (0.306.0)
     state_machines-activemodel (0.300.0)
       activemodel (>= 8.1)
       state_machines (>= 0.300.0)
@@ -928,9 +927,13 @@ GEM
       activerecord (>= 8.1)
       state_machines (>= 0.304.0)
       state_machines-activemodel (>= 0.300.0)
-    state_machines-graphviz (0.0.2)
+    state_machines-diagram (0.4.0)
+      diagram (>= 0.4)
+      state_machines (>= 0.304.0)
+    state_machines-graphviz (0.3.0)
       ruby-graphviz
-      state_machines
+      state_machines (>= 0.304.0)
+      state_machines-diagram (>= 0.4.0)
     statsd-ruby (1.5.0)
     strip_attributes (2.0.1)
       activemodel (>= 3.0, < 9.0)
