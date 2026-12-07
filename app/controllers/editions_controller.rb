@@ -297,6 +297,11 @@ class EditionsController < InheritedResources::Base
         redirect_to edition_path(resource)
         return
       end
+    rescue HtmlRenderer::ContentBlockNotFoundError => e
+      Rails.logger.warn "Content blocks not found when sending edition to fact check: #{e.embed_codes.join("\n")}"
+      @missing_content_block_embed_codes = e.embed_codes
+      render "secondary_nav_tabs/send_to_fact_check_page"
+      return
     rescue StandardError => e
       if NotifyTeamOnlyError.matches?(e)
         Rails.logger.warn "Error sending edition #{@resource.id} to fact check: #{e.class} #{e.message}"
