@@ -172,6 +172,22 @@ class HtmlRendererTest < ActiveSupport::TestCase
           end
           assert_includes error.message, @embed_code
         end
+
+        should "raise a ContentBlockNotFoundError when a content block fails to render" do
+          reference = stub(embed_code: @embed_code)
+          block = stub(render: "unable to render block")
+
+          Govspeak::Document.stubs(:new).returns(stub(to_html: "Block: #{@embed_code} done."))
+          ContentBlockTools::ContentBlockReference.stubs(:find_all_in_document).returns([reference])
+          HtmlRenderer.stubs(:fetch_content_block).with(reference).returns({ "id" => "some-id" })
+          HtmlRenderer.stubs(:build_content_block).returns(block)
+
+          error = assert_raises(HtmlRenderer::ContentBlockNotFoundError) do
+            HtmlRenderer.render_html("Block: #{@embed_code} done.")
+          end
+
+          assert_includes error.message, @embed_code
+        end
       end
 
       context "when no block has the alias in an embed code" do

@@ -1287,6 +1287,27 @@ class EditionsControllerTest < ActionController::TestCase
           assert_equal "ready", edition.state
         end
 
+        should "render the send to fact check page with missing content block embed codes when an embed is malformed" do
+          stub_post_new_fact_check_request(success: true)
+          edition = FactoryBot.create(:edition, :ready)
+
+          error = HtmlRenderer::ContentBlockNotFoundError.new(%w[invalid-code])
+          HtmlRenderer.stubs(:render_html).raises(error)
+
+          post :send_to_fact_check, params: {
+            id: edition.id,
+            fact_check_request_form: {
+              email_addresses: "stub@email.com",
+              deadline_1i: default_test_deadline.year,
+              deadline_2i: default_test_deadline.month,
+              deadline_3i: default_test_deadline.day,
+            },
+          }
+
+          assert_template "secondary_nav_tabs/send_to_fact_check_page"
+          assert_equal %w[invalid-code], assigns(:missing_content_block_embed_codes)
+        end
+
         should "not update the edition state and render an error message when the edition progression is false" do
           EditionProgressor.any_instance.stubs(:progress).returns(false)
 
