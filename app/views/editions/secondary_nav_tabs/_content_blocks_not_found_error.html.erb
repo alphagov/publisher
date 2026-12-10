@@ -1,0 +1,8 @@
+<%= render "govuk_publishing_components/components/error_summary", {
+  title: "There is a problem",
+  items: [
+    { text: "This edition contains a broken content block. You can check it in content block manager."},
+    { text: "Content block not found for:" },
+    *embed_codes.map { |embed_code| { text: embed_code}},
+  ],
+} %>
