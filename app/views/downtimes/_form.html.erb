@@ -21,11 +21,11 @@
   },
   hour: {
     name: "downtime[start_time(4i)]",
-    value: params.dig("downtime", "start_time(4i)").present? ? params.dig("downtime", "start_time(4i)").to_i : @downtime.start_time&.hour.to_i,
+    value: params.dig("downtime", "start_time(4i)").presence&.to_i || @downtime.start_time&.hour,
   },
   minute: {
     name: "downtime[start_time(5i)]",
-    value: params.dig("downtime", "start_time(5i)").present? ? params.dig("downtime", "start_time(5i)").to_i : @downtime.start_time&.min.to_i,
+    value: params.dig("downtime", "start_time(5i)").presence&.to_i || @downtime.start_time&.min,
   },
 } %>
 
@@ -50,11 +50,11 @@
   },
   hour: {
     name: "downtime[end_time(4i)]",
-    value: params.dig("downtime", "end_time(4i)").present? ? params.dig("downtime", "end_time(4i)").to_i : @downtime.end_time&.hour.to_i,
+    value: params.dig("downtime", "end_time(4i)").presence&.to_i || @downtime.end_time&.hour,
   },
   minute: {
     name: "downtime[end_time(5i)]",
-    value: params.dig("downtime", "end_time(5i)").present? ? params.dig("downtime", "end_time(5i)").to_i : @downtime.end_time&.min.to_i,
+    value: params.dig("downtime", "end_time(5i)").presence&.to_i || @downtime.end_time&.min,
   },
 } %>
 
