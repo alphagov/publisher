@@ -97,16 +97,16 @@ class EditionEditAssigneeTest < IntegrationTest
         assert page.has_text?(@draft_edition.title)
       end
 
-      should "show only enabled users as radio button options" do
+      should "show only enabled users as select options" do
         FactoryBot.create(:user, name: "Disabled User", disabled: true)
         all_enabled_users_names = []
         User.enabled.each { |user| all_enabled_users_names << user.name }
-        all_user_radio_buttons = find_all(".govuk-radios__item").map(&:text)
+        all_user_options = find_all("select#js-ga4-redact option").map(&:text)
 
-        assert all_user_radio_buttons.exclude?("Disabled User")
+        assert all_user_options.exclude?("Disabled User")
 
         all_enabled_users_names.each do |users|
-          assert all_user_radio_buttons.include?(users)
+          assert all_user_options.include?(users)
         end
       end
 
@@ -116,8 +116,8 @@ class EditionEditAssigneeTest < IntegrationTest
 
         visit edit_assignee_edition_path(edition)
 
-        assert_selector "label", text: @govuk_editor.name
-        assert_no_selector "label", text: non_editor_user.name
+        assert_selector "select#js-ga4-redact option", text: @govuk_editor.name
+        assert_no_selector "select#js-ga4-redact option", text: non_editor_user.name
       end
 
       should "allow currently assigned user to be unassigned" do
@@ -125,7 +125,7 @@ class EditionEditAssigneeTest < IntegrationTest
         @govuk_editor.assign(@draft_edition, user)
 
         visit current_path
-        choose "None"
+        select "None", from: "Assign to"
         click_on "Save"
 
         assert_equal(page.current_path, "/editions/#{@draft_edition.id}")

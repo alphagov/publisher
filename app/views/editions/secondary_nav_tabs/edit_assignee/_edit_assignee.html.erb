@@ -10,13 +10,17 @@
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <%= tag.div(**component_helper.all_attributes) do %>
-        <%= render "govuk_publishing_components/components/select_with_search", {
-          id: "js-ga4-redact",
-          name: radio_name,
-          visually_hidden_heading: true,
-          label: "Assign to",
-          options: available_assignees,
-        } %>
+        <div class="js-ga4-redact">
+          <fieldset class="govuk-fieldset">
+            <%= render "govuk_publishing_components/components/select_with_search", {
+              id: "js-ga4-redact",
+              name: radio_name,
+              visually_hidden_heading: true,
+              label: "Assign to",
+              options: available_assignees,
+            } %>
+          </fieldset>
+        </div>
       <% end %>
     </div>
 

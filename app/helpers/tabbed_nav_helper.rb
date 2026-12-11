@@ -106,7 +106,7 @@ private
   def available_reviewer_items(edition)
     items = []
     unless edition.reviewer.nil?
-      items << { value: edition.reviewer, text: User.where(name: edition.reviewer).first, checked: true }
+      items << { value: edition.reviewer, text: User.where(name: edition.reviewer).first, selected: true }
       items << { value: "none", text: "None" }
     end
     User.enabled.excluding_internal.order(name: :asc).each do |user|

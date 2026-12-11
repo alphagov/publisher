@@ -396,38 +396,34 @@ class EditInReviewEditionTest < IntegrationTest
           assert_equal(page.current_path, "/editions/#{@edition.id}")
         end
 
-        context "radio buttons" do
+        context "select options" do
           setup do
             FactoryBot.create(:user, name: "Disabled User", disabled: true)
             @all_enabled_users_names = []
             User.enabled.each { |user| @all_enabled_users_names << user.name }
-            @all_user_radio_buttons = find_all(".govuk-radios__item").map(&:text)
+            @all_user_options = find_all("select#js-ga4-redact option").map(&:text)
           end
 
-          should "show only enabled users as radio button options" do
-            assert @all_user_radio_buttons.exclude?("Disabled User")
+          should "show only enabled users as select options" do
+            assert @all_user_options.exclude?("Disabled User")
 
             @all_enabled_users_names.each do |users|
-              assert @all_user_radio_buttons.include?(users)
+              assert @all_user_options.include?(users)
             end
           end
 
-          should "show the currently assigned reviewer as the first radio button option and 'none' as the second" do
-            within all(".govuk-radios__item")[0] do
-              assert page.has_css?("input[value='#{@govuk_editor.id}']")
-            end
-
-            within all(".govuk-radios__item")[1] do
-              assert page.has_css?("input[value='none']")
-            end
+          should "show the currently assigned reviewer as the first option and 'none' as the second" do
+            options = all("select#js-ga4-redact option")
+            assert_equal @govuk_editor.id.to_s, options[0].value
+            assert_equal "none", options[1].value
           end
 
           should "not show a 'none' option when there is no assigned reviewer" do
             edition_no_reviewer = FactoryBot.create(:edition, :in_review, reviewer: nil)
             visit edit_reviewer_edition_path(edition_no_reviewer)
 
-            within :css, ".govuk-radios" do
-              assert page.has_no_css?("input[value='none']")
+            within :css, "select#js-ga4-redact" do
+              assert page.has_no_css?("option[value='none']")
             end
           end
 
