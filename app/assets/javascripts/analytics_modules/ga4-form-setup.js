@@ -64,8 +64,21 @@ window.GOVUK.analyticsGa4.analyticsModules = window.GOVUK.analyticsGa4.analytics
     const dateInputs = form.querySelectorAll('.govuk-date-input')
 
     Array.from(dateInputs).forEach(function (dateInput) {
-      const fieldset = dateInput.closest('fieldset')
-      fieldset.setAttribute('data-ga4-form-section', fieldset.querySelector('legend').textContent)
+      const fieldset = dateInput.closest('fieldset') || dateInput.getElementsByTagName('fieldset')[0]
+
+      if (fieldset) {
+        fieldset.setAttribute('data-ga4-form-section', fieldset.querySelector('legend').textContent)
+      }
+    })
+
+    // If the form contains datetime-fields components add required attributes
+    // This is temporary because this is a new component and is not yet fully integrated into the tracking modules
+    // This will require some further discussion to determine the desired tracking values for the component
+    // So that it can be tracked by the GA4 Form Tracker module we need to add a `govuk-date-input` class to the time inputs
+    const dateTimeFields = form.querySelectorAll('.gem-c-datetime-fields')
+
+    Array.from(dateTimeFields).forEach(function (dateTimeField) {
+      dateTimeField.querySelector('.gem-c-datetime-fields__date-time-wrapper').classList.add('govuk-date-input')
     })
 
     // If the form contains sections for redaction add required data-attributes
