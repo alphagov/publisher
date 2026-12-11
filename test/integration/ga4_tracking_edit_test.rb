@@ -337,16 +337,18 @@ class Ga4TrackingEditTest < JavascriptIntegrationTest
     end
 
     should "push the correct values to the dataLayer when users are assigned to an edition" do
-      find("label", text: "None").click
+      find(".gem-c-select-with-search").click
+      find(".choices__list--dropdown .choices__list div", exact_text: "None").click
       click_button "Save"
-      find("label", text: "Author").click
+      find(".gem-c-select-with-search").click
+      find(".choices__list--dropdown .choices__list div", exact_text: "Author").click
       click_button "Save"
 
       event_data = get_event_data
 
       assert_equal "select", event_data[0]["action"]
       assert_equal "select_content", event_data[0]["event_name"]
-      assert_equal "Choose a person to assign", event_data[0]["section"]
+      assert_equal "Assign to", event_data[0]["section"]
       assert_equal "None", event_data[0]["text"]
       assert_equal "1", event_data[0]["index"]["index_section"]
       assert_equal "1", event_data[0]["index"]["index_section_count"]
@@ -354,13 +356,13 @@ class Ga4TrackingEditTest < JavascriptIntegrationTest
       assert_equal "Save", event_data[1]["action"]
       assert_equal "form_response", event_data[1]["event_name"]
       assert_equal "Edit - Assign person", event_data[1]["section"]
-      assert_equal "{\"Choose a person to assign\":\"None\"}", event_data[1]["text"]
+      assert_equal "{\"Assign to\":\"None\"}", event_data[1]["text"]
       assert_equal "Answer", event_data[1]["tool_name"]
       assert_equal "edit", event_data[1]["type"]
 
       assert_equal "select", event_data[2]["action"]
       assert_equal "select_content", event_data[2]["event_name"]
-      assert_equal "Choose a person to assign", event_data[2]["section"]
+      assert_equal "Assign to", event_data[2]["section"]
       assert_equal "[REDACTED]", event_data[2]["text"]
       assert_equal "1", event_data[2]["index"]["index_section"]
       assert_equal "1", event_data[2]["index"]["index_section_count"]
@@ -368,29 +370,31 @@ class Ga4TrackingEditTest < JavascriptIntegrationTest
       assert_equal "Save", event_data[3]["action"]
       assert_equal "form_response", event_data[3]["event_name"]
       assert_equal "Edit - Assign person", event_data[3]["section"]
-      assert_equal "{\"Choose a person to assign\":\"[REDACTED]\"}", event_data[3]["text"]
+      assert_equal "{\"Assign to\":\"[REDACTED]\"}", event_data[3]["text"]
       assert_equal "Answer", event_data[3]["tool_name"]
       assert_equal "edit", event_data[3]["type"]
     end
   end
 
-  context "Assign 21 reviewer page" do
+  context "Assign 2i reviewer page" do
     setup do
       visit edit_reviewer_edition_path(@in_review_edition)
       disable_form_submit
     end
 
     should "push the correct values to the dataLayer when users are assigned as a 2i reviewer" do
-      find("label", text: "None").click
+      find(".gem-c-select-with-search").click
+      find(".choices__list--dropdown .choices__list div", exact_text: "None").click
       click_button "Save"
-      find("label", text: "Author").click
+      find(".gem-c-select-with-search").click
+      find(".choices__list--dropdown .choices__list div", exact_text: "Author").click
       click_button "Save"
 
       event_data = get_event_data
 
       assert_equal "select", event_data[0]["action"]
       assert_equal "select_content", event_data[0]["event_name"]
-      assert_equal "Choose a person to assign", event_data[0]["section"]
+      assert_equal "Assign to", event_data[0]["section"]
       assert_equal "None", event_data[0]["text"]
       assert_equal "1", event_data[0]["index"]["index_section"]
       assert_equal "1", event_data[0]["index"]["index_section_count"]
@@ -398,13 +402,13 @@ class Ga4TrackingEditTest < JavascriptIntegrationTest
       assert_equal "Save", event_data[1]["action"]
       assert_equal "form_response", event_data[1]["event_name"]
       assert_equal "Edit - Assign 2i reviewer", event_data[1]["section"]
-      assert_equal "{\"Choose a person to assign\":\"None\"}", event_data[1]["text"]
+      assert_equal "{\"Assign to\":\"None\"}", event_data[1]["text"]
       assert_equal "Answer", event_data[1]["tool_name"]
       assert_equal "edit", event_data[1]["type"]
 
       assert_equal "select", event_data[2]["action"]
       assert_equal "select_content", event_data[2]["event_name"]
-      assert_equal "Choose a person to assign", event_data[2]["section"]
+      assert_equal "Assign to", event_data[2]["section"]
       assert_equal "[REDACTED]", event_data[2]["text"]
       assert_equal "1", event_data[2]["index"]["index_section"]
       assert_equal "1", event_data[2]["index"]["index_section_count"]
@@ -412,7 +416,7 @@ class Ga4TrackingEditTest < JavascriptIntegrationTest
       assert_equal "Save", event_data[3]["action"]
       assert_equal "form_response", event_data[3]["event_name"]
       assert_equal "Edit - Assign 2i reviewer", event_data[3]["section"]
-      assert_equal "{\"Choose a person to assign\":\"[REDACTED]\"}", event_data[3]["text"]
+      assert_equal "{\"Assign to\":\"[REDACTED]\"}", event_data[3]["text"]
       assert_equal "Answer", event_data[3]["tool_name"]
       assert_equal "edit", event_data[3]["type"]
     end

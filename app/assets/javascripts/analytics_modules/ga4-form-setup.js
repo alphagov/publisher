@@ -20,6 +20,7 @@ window.GOVUK.analyticsGa4.analyticsModules = window.GOVUK.analyticsGa4.analytics
     Array.from(forms).forEach(function (form) {
       this.addDataAttributes(form)
       this.callFormChangeTracker(form)
+      this.redactSelectOnSubmit(form)
 
       if (form.querySelector('select[multiple="multiple"]')) {
         this.setUpMultipleSelect(form)
@@ -88,6 +89,22 @@ window.GOVUK.analyticsGa4.analyticsModules = window.GOVUK.analyticsGa4.analytics
         }
       })
     })
+  }
+
+  Ga4FormSetup.prototype.redactSelectOnSubmit = function (form) {
+    form.parentElement.addEventListener('submit', function (event) {
+      if (event.target !== form) return
+
+      const redactedSelects = form.querySelectorAll('fieldset[data-ga4-redact] select')
+
+      Array.from(redactedSelects).forEach(function (select) {
+        Array.from(select.querySelectorAll('option:checked')).forEach(function (option) {
+          if (!option.dataset.ga4RedactPermit) {
+            option.text = '[REDACTED]'
+          }
+        })
+      })
+    }, true)
   }
 
   Ga4FormSetup.prototype.callFormChangeTracker = function (form) {

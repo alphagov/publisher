@@ -121,7 +121,8 @@ class Ga4TrackingFlashMessagesTest < JavascriptIntegrationTest
 
     should "push the correct flash message values to the dataLayer when 2i reviewer is changed" do
       visit edit_reviewer_edition_path(@in_review_edition_claimed)
-      find("label", text: "Reviewer").click
+      find(".gem-c-select-with-search").click
+      find(".choices__list--dropdown .choices__list div", exact_text: "Reviewer").click
       click_button "Save"
 
       assert page.has_css?(".gem-c-success-alert")
