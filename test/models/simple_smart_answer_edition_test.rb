@@ -57,8 +57,8 @@ class SimpleSmartAnswerEditionTest < ActiveSupport::TestCase
     edition.nodes.build(slug: "question1", title: "You approach two open doors. Which do you choose?", kind: "question", order: 1)
     edition.nodes.build(slug: "left", title: "As you wander through the door, it slams shut behind you, as a lion starts pacing towards you...", order: 2, kind: "outcome")
     edition.nodes.build(slug: "right", title: "As you wander through the door, it slams shut behind you, as a tiger starts pacing towards you...", order: 3, kind: "outcome")
-    edition.nodes[0].options.build(slug: "node1-option1", label: "lion eats you", next_node: edition.nodes[1], order: 1)
-    edition.nodes[0].options.build(slug: "node1-option2", label: "tiger eats you", next_node: edition.nodes[2], order: 2)
+    edition.nodes[0].options.build(slug: "node1-option1", label: "lion eats you", next_node: "left", order: 1)
+    edition.nodes[0].options.build(slug: "node1-option2", label: "tiger eats you", next_node: "right", order: 2)
     edition.save!
 
     cloned_edition = edition.build_clone
@@ -87,7 +87,7 @@ class SimpleSmartAnswerEditionTest < ActiveSupport::TestCase
     )
     edition.nodes.build(slug: "question1", title: "a", kind: "question", order: 1, mongo_id: "MongoIsGone!")
     edition.nodes.build(slug: "question2", title: "b", kind: "question", order: 2)
-    edition.nodes[0].options.build(slug: "node1-option1", label: "a", next_node: edition.nodes[1], order: 1, mongo_id: "MongoIsReallyGone")
+    edition.nodes[0].options.build(slug: "node1-option1", label: "a", next_node: "question2", order: 1, mongo_id: "MongoIsReallyGone")
     edition.save!
 
     cloned_edition = edition.build_clone
@@ -286,6 +286,137 @@ class SimpleSmartAnswerEditionTest < ActiveSupport::TestCase
     end
   end
 
+  context "graph validation" do
+    setup do
+      @edition = FactoryBot.build(:simple_smart_answer_edition, nodes: [], panopticon_id: @artefact.id)
+    end
+
+    should "be valid when answers lead to a later question or an outcome" do
+      build_node("question-1", 1, options: [%w[Yes question-2], %w[No outcome-1]])
+      build_node("question-2", 2, options: [%w[Maybe outcome-1]])
+      build_node("outcome-1", 3, kind: "outcome")
+
+      assert @edition.valid?, @edition.errors.full_messages.to_sentence
+    end
+
+    should "be valid with unreachable nodes and questions without answers" do
+      build_node("question-1", 1, options: [%w[Yes outcome-1]])
+      build_node("question-2", 2)
+      build_node("outcome-1", 3, kind: "outcome")
+      build_node("outcome-2", 4, kind: "outcome")
+
+      assert @edition.valid?, @edition.errors.full_messages.to_sentence
+    end
+
+    should "allow an answer to lead to an outcome that comes earlier" do
+      build_node("question-1", 1, options: [%w[Yes outcome-1]])
+      build_node("outcome-1", 2, kind: "outcome")
+      build_node("question-2", 3, options: [%w[Yes outcome-1]])
+
+      assert @edition.valid?, @edition.errors.full_messages.to_sentence
+    end
+
+    should "not be valid when an answer leads to a node that does not exist" do
+      build_node("question-1", 1, options: [%w[Yes outcome-1], %w[No nowhere]])
+      build_node("outcome-1", 2, kind: "outcome")
+
+      assert_not @edition.valid?
+      assert_equal ["The next node for Question 1, Option 2 does not exist. Select a later question or an outcome"], @edition.nodes.first.options.second.errors[:next_node]
+      assert_empty @edition.nodes.first.options.first.errors[:next_node]
+    end
+
+    should "not be valid when an answer leads back to an earlier question" do
+      build_node("question-1", 1, options: [%w[Yes question-2]])
+      build_node("question-2", 2, options: [%w[Yes outcome-1], %w[No question-1]])
+      build_node("outcome-1", 3, kind: "outcome")
+
+      assert_not @edition.valid?
+      assert_equal ["Select a later question or an outcome for Question 2, Option 2"], @edition.nodes.second.options.second.errors[:next_node]
+    end
+
+    should "not be valid when an answer leads to its own question" do
+      build_node("question-1", 1, options: [%w[Yes question-1]])
+
+      assert_not @edition.valid?
+      assert_equal ["Select a later question or an outcome for Question 1, Option 1"], @edition.nodes.first.options.first.errors[:next_node]
+    end
+
+    should "not be valid when two answers in a question share a slug but have different labels" do
+      build_node("question-1", 1, options: [["Yes", "outcome-1"], ["Definitely", "outcome-1", { slug: "yes" }]])
+      build_node("outcome-1", 2, kind: "outcome")
+
+      assert_not @edition.valid?
+      assert_equal ["Enter a different label for Question 1, Option 2. Each option for a question must have a different label"], @edition.nodes.first.options.second.errors[:label]
+      assert_empty @edition.nodes.first.options.first.errors[:label]
+    end
+
+    should "not be valid when two answers in a question have labels that parameterise to the same value" do
+      build_node("question-1", 1, options: [%w[Yes outcome-1], %w[yes! outcome-1]])
+      build_node("outcome-1", 2, kind: "outcome")
+
+      assert_not @edition.valid?
+      assert_equal ["Enter a different label for Question 1, Option 2. Each option for a question must have a different label"], @edition.nodes.first.options.second.errors[:label]
+    end
+
+    should "allow the same label in different questions" do
+      build_node("question-1", 1, options: [%w[Yes question-2]])
+      build_node("question-2", 2, options: [%w[Yes outcome-1]])
+      build_node("outcome-1", 3, kind: "outcome")
+
+      assert @edition.valid?, @edition.errors.full_messages.to_sentence
+    end
+
+    should "not be valid when two nodes share a slug" do
+      build_node("question-1", 1, options: [%w[Yes outcome-1]])
+      build_node("outcome-1", 2, kind: "outcome")
+      build_node("outcome-1", 3, kind: "outcome")
+
+      assert_not @edition.valid?
+      assert_equal ["More than one node has the slug \"outcome-1\""], @edition.errors[:base]
+    end
+
+    should "not be valid when the first node is not a question" do
+      build_node("outcome-1", 1, kind: "outcome")
+      build_node("question-1", 2)
+
+      assert_not @edition.valid?
+      assert_equal ["The first node must be a question"], @edition.errors[:base]
+    end
+
+    should "only report each answer error once" do
+      build_node("question-1", 1, options: [%w[Yes nowhere]])
+
+      assert_not @edition.valid?
+      assert_equal 1, @edition.nodes.first.options.first.errors[:next_node].size
+    end
+
+    should "ignore nodes and answers that are being destroyed" do
+      build_node("question-1", 1, options: [%w[Yes outcome-1], %w[No question-1]])
+      build_node("outcome-1", 2, kind: "outcome")
+      @edition.nodes.first.options.second.mark_for_destruction
+
+      assert @edition.valid?, @edition.errors.full_messages.to_sentence
+    end
+
+    should "not save when the stored graph is already invalid" do
+      edition = FactoryBot.create(:simple_smart_answer_edition)
+      edition.nodes.first.options.first.update_column(:next_node, "nowhere") # rubocop:disable Rails/SkipsModelValidations
+
+      edition = Edition.find(edition.id)
+
+      assert_not edition.valid?
+      assert_includes edition.errors[:base].join, "A developer needs to fix this"
+    end
+
+    should "not complain about the stored graph for a new edition" do
+      build_node("question-1", 1, options: [%w[Yes outcome-1]])
+      build_node("outcome-1", 2, kind: "outcome")
+
+      assert @edition.valid?
+      assert_empty @edition.errors[:base]
+    end
+  end
+
   context "generating mermaid.js syntax" do
     should "generate correct syntax from a simple smart answer with no nodes" do
       edition = FactoryBot.build(:simple_smart_answer_edition, panopticon_id: @artefact.id, nodes: [])
@@ -334,4 +465,17 @@ class SimpleSmartAnswerEditionTest < ActiveSupport::TestCase
     end
   end
   # rubocop:enable Rails/SaveBang
+
+private
+
+  # options: [[label, next_node, extra_attributes], ...]
+  def build_node(slug, order, kind: "question", options: [])
+    @edition.nodes.build(
+      slug:,
+      order:,
+      kind:,
+      title: slug.humanize,
+      options: options.map.with_index(1) { |(label, next_node, extra), index| FactoryBot.build(:option, { label:, next_node:, order: index }.merge(extra || {})) },
+    )
+  end
 end
