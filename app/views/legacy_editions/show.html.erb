@@ -8,7 +8,11 @@
       <ul>
         <% errors_hash.each do |error_message, html_ref| %>
           <li>
-            <a href="<%= html_ref %>"><%= error_message %></a>
+            <% if html_ref %>
+              <a href="<%= html_ref %>"><%= error_message %></a>
+            <% else %>
+              <%= error_message %>
+            <% end %>
           </li>
         <% end %>
       </ul>
