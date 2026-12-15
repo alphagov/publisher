@@ -1,3 +1,10 @@
+<% if @missing_content_block_embed_codes.present? %>
+  <% content_for :error_summary do %>
+    <%= render "editions/secondary_nav_tabs/content_blocks_not_found_error",
+               embed_codes: @missing_content_block_embed_codes %>
+  <% end %>
+<% end %>
+
 <% @edition = @resource %>
 <% title = "Send to fact check" %>
 <% content_for :title_context, @edition.title %>
