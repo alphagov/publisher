@@ -39,12 +39,19 @@ class HtmlRenderer
         next
       end
 
-      html_content.gsub!(ref.embed_code) { rendered_block }
+      html_content.gsub!(ref.embed_code) { block.render }
     end
 
     raise ContentBlockNotFoundError, missing_embed_codes if missing_embed_codes.any?
 
     html_content.strip
+  end
+
+  def self.build_from_publishing_api(reference)
+    api_response = fetch_content_block(reference)
+    raise ContentBlockNotFoundError, "Content block not found for embed code #{reference.embed_code}" if api_response.nil?
+
+    build_content_block(embed_code: reference.embed_code, api_response: api_response)
   end
 
   # Embed codes can identify a block by its alias or by its content ID
