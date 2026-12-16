@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "jasmine-browser-runner": "^5.0.0",
-    "jasmine-core": "^7.0.2",
+    "jasmine-core": "^7.1.0",
     "postcss": "^8.5.32",
     "standard": "^17.1.2",
     "stylelint": "^17.16.0",
