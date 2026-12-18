@@ -452,6 +452,8 @@ class Edition < ApplicationRecord
   # published (and therefore aren't registered in the rest of the)
   # system.
   def destroy_artefact
+    return if popular_links_edition?
+
     if can_destroy? && siblings.empty?
       Artefact.find(panopticon_id).destroy!
     end
@@ -460,7 +462,8 @@ class Edition < ApplicationRecord
   def destroy_publishing_api_draft
     return unless can_destroy?
 
-    Services.publishing_api.discard_draft(content_id, locale: artefact.language)
+    locale = popular_links_edition? ? editionable.locale : artefact.language
+    Services.publishing_api.discard_draft(content_id, locale:)
   rescue GdsApi::HTTPNotFound
     nil
   rescue GdsApi::HTTPUnprocessableEntity

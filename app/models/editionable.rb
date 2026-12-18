@@ -2,7 +2,7 @@ module Editionable
   extend ActiveSupport::Concern
 
   included do
-    has_one :edition, as: :editionable
+    has_one :edition, as: :editionable, dependent: :destroy
 
     validates_with SafeHtml, unless: :popular_links_edition?
     validates_with LinkValidator, on: :update, unless: :archiving_or_popular_links?
