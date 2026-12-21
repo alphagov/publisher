@@ -19,7 +19,9 @@ private
   end
 
   def smart_answer_errors(smart_answer)
-    edition_errors = top_level_errors(smart_answer)
+    # Whole-graph errors have no field to link to, so they're shown as plain text (nil href)
+    base_errors = smart_answer.errors.where(:base).map { |error| [error, nil] }
+    edition_errors = top_level_errors(smart_answer).reject { |error, _| error.attribute == :base }
 
     nested_errors = []
 
@@ -48,6 +50,7 @@ private
     combined_errors -= repeated_errors
     # Errors with attributes of options or nodes will be an error for a option / node as a whole (rather than the individual field) and not helpful
     # Errors with an attribute of 'slug' will be slugs which are derived, rather than being input explicitly, so are not useful error messages
+    combined_errors = base_errors + combined_errors
     combined_errors
       .reject { |error, _| %i[nodes options slug].include?(error.attribute) }
       .map { |error, href| [error.message, href] }
