@@ -924,7 +924,7 @@ GEM
     state_machines-activemodel (0.300.0)
       activemodel (>= 8.1)
       state_machines (>= 0.300.0)
-    state_machines-activerecord (0.304.1)
+    state_machines-activerecord (0.305.0)
       activerecord (>= 8.1)
       state_machines (>= 0.306.0)
       state_machines-activemodel (>= 0.300.0)
