@@ -131,6 +131,24 @@ class EditionEditAssigneeTest < IntegrationTest
         assert_equal(page.current_path, "/editions/#{@draft_edition.id}")
       end
 
+      should "show the currently assigned user as the first option and 'None' as the second" do
+        user = FactoryBot.create(:user, :govuk_editor)
+        @govuk_editor.assign(@draft_edition, user)
+
+        visit current_path
+        options = all("select#assign-to option")
+        assert_equal user.id.to_s, options[0].value
+        assert_equal "none", options[1].value
+        assert_equal "None", options[1].text
+      end
+
+      should "show 'None' as the first and selected option when there is no assignee" do
+        options = all("select#assign-to option")
+        assert_equal "none", options[0].value
+        assert_equal "None", options[0].text
+        assert options[0].selected?
+      end
+
       should "not include internal user account names" do
         user = FactoryBot.create(:user, :govuk_editor)
         internal_users = create_internal_users

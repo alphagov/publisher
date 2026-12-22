@@ -418,13 +418,14 @@ class EditInReviewEditionTest < IntegrationTest
             assert_equal "none", options[1].value
           end
 
-          should "not show a 'none' option when there is no assigned reviewer" do
+          should "show 'None' as the first and selected option when there is no assigned reviewer" do
             edition_no_reviewer = FactoryBot.create(:edition, :in_review, reviewer: nil)
             visit edit_reviewer_edition_path(edition_no_reviewer)
 
-            within :css, "select#assign-to" do
-              assert page.has_no_css?("option[value='none']")
-            end
+            options = all("select#assign-to option")
+            assert_equal "none", options[0].value
+            assert_equal "None", options[0].text
+            assert options[0].selected?
           end
 
           should "not include internal user account names" do

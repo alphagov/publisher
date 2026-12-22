@@ -92,7 +92,9 @@ private
 
   def available_assignee_items(edition)
     items = []
-    unless edition.assignee.nil?
+    if edition.assignee.nil?
+      items << { value: "none", text: "None", selected: true }
+    else
       items << { value: edition.assigned_to_id, text: edition.assignee, selected: true }
       items << { value: "none", text: "None" }
     end
@@ -105,7 +107,9 @@ private
 
   def available_reviewer_items(edition)
     items = []
-    unless edition.reviewer.nil?
+    if edition.reviewer.nil?
+      items << { value: "none", text: "None", selected: true }
+    else
       items << { value: edition.reviewer, text: User.where(name: edition.reviewer).first, selected: true }
       items << { value: "none", text: "None" }
     end
