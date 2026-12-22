@@ -1,7 +1,5 @@
 <%# locals: (title:, url:, radio_name:, available_assignees:) %>
 
-<% component_helper = GovukPublishingComponents::Presenters::ComponentWrapperHelper.new(local_assigns) %>
-
 <% content_for :title_context, @resource.title %>
 <% content_for :page_title, title %>
 <% content_for :title, title %>
@@ -9,15 +7,17 @@
 <%= form_for @resource, url: url, data: {module: "ga4-form-tracker ga4-link-tracker", ga4_section: "Edit - #{title}"} do %>
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <%= tag.div(**component_helper.all_attributes) do %>
-        <%= render "govuk_publishing_components/components/radio", {
-          name: radio_name,
-          heading: "Choose a person to assign",
-          visually_hidden_heading: true,
-          items: available_assignees,
-          classes: "js-ga4-redact",
-        } %>
-      <% end %>
+      <div class="js-ga4-redact">
+        <fieldset class="govuk-fieldset">
+          <%= render "govuk_publishing_components/components/select_with_search", {
+            id: "assign-to",
+            name: radio_name,
+            visually_hidden_heading: true,
+            label: "Assign to",
+            options: available_assignees,
+          } %>
+        </fieldset>
+      </div>
     </div>
 
     <div class="govuk-grid-column-one-third options-sidebar">

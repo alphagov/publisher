@@ -92,10 +92,11 @@ private
 
   def available_assignee_items(edition)
     items = []
-    unless edition.assignee.nil?
-      items << { value: edition.assigned_to_id, text: edition.assignee, checked: true }
+    if edition.assignee.nil?
+      items << { value: "none", text: "None", selected: true }
+    else
+      items << { value: edition.assigned_to_id, text: edition.assignee, selected: true }
       items << { value: "none", text: "None" }
-      items << :or
     end
     User.enabled.excluding_internal.order([:name]).each do |user|
       items << { value: user.id, text: user.name } unless
@@ -106,10 +107,11 @@ private
 
   def available_reviewer_items(edition)
     items = []
-    unless edition.reviewer.nil?
-      items << { value: edition.reviewer, text: User.where(name: edition.reviewer).first, checked: true }
+    if edition.reviewer.nil?
+      items << { value: "none", text: "None", selected: true }
+    else
+      items << { value: edition.reviewer, text: User.where(name: edition.reviewer).first, selected: true }
       items << { value: "none", text: "None" }
-      items << :or
     end
     User.enabled.excluding_internal.order(name: :asc).each do |user|
       items << { value: user.name, text: user.name } unless user.name.to_s == edition.reviewer || !user.has_editor_permissions?(edition)
