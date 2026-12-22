@@ -175,16 +175,46 @@ class HtmlRendererTest < ActiveSupport::TestCase
       end
 
       context "when no block has the alias in an embed code" do
-        should "raise a ContentBlockNotFoundError" do
-          Services.publishing_api.stubs(:get_content_items).with(
-            content_id_aliases: %w[missing-item],
-            document_type: "content_block_contact",
-          ).returns(stub(parsed_content: { "results" => [] }))
+        should "raise a ContentBlockNotFoundError when a block fails to render" do
+          embed = "{{embed:content_block_contact:broken-block}}"
+          stub_unrenderable_content_blocks
 
           error = assert_raises(HtmlRenderer::ContentBlockNotFoundError) do
-            HtmlRenderer.render_html("Block: {{embed:content_block_contact:missing-item}} done.")
+            HtmlRenderer.render_html("Block: #{embed} done.")
           end
-          assert_includes error.message, "{{embed:content_block_contact:missing-item}}"
+
+          assert_equal [embed], error.embed_codes
+        end
+
+        should "list every missing embed code on the error" do
+          stub_missing_content_blocks("missing-item")
+          stub_missing_content_blocks("missing-item-two")
+
+          error = assert_raises(HtmlRenderer::ContentBlockNotFoundError) do
+            HtmlRenderer.render_html("{{embed:content_block_contact:missing-item}} and {{embed:content_block_contact:missing-item-two}}")
+          end
+
+          assert_equal(["{{embed:content_block_contact:missing-item}}", "{{embed:content_block_contact:missing-item-two}}"], error.embed_codes)
+        end
+
+        should "raise when only one of the blocks is invalid" do
+          stub_missing_content_blocks("missing-item")
+
+          error = assert_raises(HtmlRenderer::ContentBlockNotFoundError) do
+            HtmlRenderer.render_html("{{embed:content_block_contact:missing-item}} and {{embed:content_block_contact:content-item}}")
+          end
+
+          assert_equal(["{{embed:content_block_contact:missing-item}}"], error.embed_codes)
+        end
+
+        should "report a missing block only once" do
+          stub_missing_content_blocks("missing-item")
+
+          error = assert_raises(HtmlRenderer::ContentBlockNotFoundError) do
+            HtmlRenderer.render_html("{{embed:content_block_contact:missing-item}} then {{embed:content_block_contact:missing-item}}")
+          end
+
+          assert_equal(["{{embed:content_block_contact:missing-item}}"], error.embed_codes)
         end
       end
     end
@@ -245,5 +275,32 @@ class HtmlRendererTest < ActiveSupport::TestCase
       details: { title: "Contact 2" },
       embed_code: "{{embed:content_block_contact:content-item-two}}",
     ).returns(stubbed_content_block_two)
+  end
+
+  def stub_missing_content_blocks(alias_name, document_type: "content_block_contact")
+    Services.publishing_api.stubs(:get_content_items).with(
+      content_id_aliases: [alias_name],
+      document_type: document_type,
+    ).returns(stub(parsed_content: { "results" => [] }))
+  end
+
+  def stub_unrenderable_content_blocks(name: "broken-block", document_type: "content_block_contact")
+    Services.publishing_api.stubs(:get_content_items).with(
+      content_id_aliases: [name],
+      document_type: document_type,
+    ).returns(stub(parsed_content: { "results" => [{
+      "content_id" => "1234",
+      "title" => "Unrenderable contact title",
+      "document_type" => document_type,
+      "details" => { title: "Unrenderable contact title" },
+    }] }))
+
+    ContentBlockTools::ContentBlock.stubs(:new).with(
+      content_id: "1234",
+      title: "Unrenderable contact title",
+      document_type: document_type,
+      details: { title: "Unrenderable contact title" },
+      embed_code: "{{embed:content_block_contact:#{name}}}",
+    ).returns(stub(render: "Unable to render block"))
   end
 end
