@@ -50,7 +50,7 @@ class HomepageController < ApplicationController
 
   def destroy
     if @latest_popular_links.can_delete?
-      @latest_popular_links.delete ? flash[:success] = "Popular links draft deleted.".html_safe : flash[:danger] = application_error_message
+      @latest_popular_links.destroy ? flash[:success] = "Popular links draft deleted.".html_safe : flash[:danger] = application_error_message
     else
       flash[:danger] = cannot_delete_published_error_message
     end

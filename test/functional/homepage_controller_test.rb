@@ -296,10 +296,12 @@ class HomepageControllerTest < ActionController::TestCase
 
       should "delete the popular links from the database and display success message" do
         assert_equal 1, PopularLinksEdition.count
+        assert_equal 1, Edition.count
 
         delete :destroy, params: { id: @popular_links.id }
 
         assert_equal 0, PopularLinksEdition.count
+        assert_equal 0, Edition.count
         assert_equal "Popular links draft deleted.", flash[:success]
       end
 
@@ -310,7 +312,7 @@ class HomepageControllerTest < ActionController::TestCase
       end
 
       should "redirect to show page with 'application error' if delete edition returns false" do
-        PopularLinksEdition.any_instance.stubs(:delete).returns(false)
+        PopularLinksEdition.any_instance.stubs(:destroy).returns(false)
 
         delete :destroy, params: { id: @popular_links.id }
 
@@ -338,7 +340,7 @@ class HomepageControllerTest < ActionController::TestCase
       end
 
       should "redirect to show page and alert 'application error'" do
-        PopularLinksEdition.any_instance.stubs(:delete).raises(ActiveRecord::ActiveRecordError)
+        PopularLinksEdition.any_instance.stubs(:destroy).raises(ActiveRecord::ActiveRecordError)
 
         delete :destroy, params: { id: @popular_links.id }
 

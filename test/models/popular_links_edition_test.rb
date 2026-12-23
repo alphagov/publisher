@@ -53,4 +53,15 @@ class PopularLinksEditionTest < ActiveSupport::TestCase
     assert_equal "draft", PopularLinksEdition.last.state
     assert_equal 2, PopularLinksEdition.last.version_number
   end
+
+  should "delete its associated edition when it has been deleted" do
+    popular_links = FactoryBot.create(:popular_links, state: "draft")
+    edition_id = popular_links.edition.id
+
+    assert_difference ["PopularLinksEdition.count", "Edition.count"], -1 do
+      popular_links.destroy
+    end
+
+    assert_not Edition.exists?(edition_id)
+  end
 end
