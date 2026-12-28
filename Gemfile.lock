@@ -451,8 +451,7 @@ GEM
       ruby-progressbar
     mlanett-redis-lock (0.2.7)
       redis
-    mocha (3.1.0)
-      ruby2_keywords (>= 0.0.5)
+    mocha (4.0.0)
     momentjs-rails (2.29.4.1)
       railties (>= 3.1)
     mousetrap-rails (1.4.6)
@@ -814,7 +813,7 @@ GEM
       mime-types (>= 1.16, < 4.0)
       netrc (~> 0.8)
     retriable (5.0.2)
-    rexml (3.5.2)
+    rexml (3.5.3)
     rinku (2.0.6)
     rouge (5.1.0)
       strscan (~> 3.1)
@@ -858,7 +857,6 @@ GEM
     ruby-graphviz (1.2.5)
       rexml
     ruby-progressbar (1.13.0)
-    ruby2_keywords (0.0.5)
     rubyzip (3.7.0)
     sanitize (7.0.3)
       crass (~> 1.0.9)
@@ -907,7 +905,7 @@ GEM
       addressable (~> 2.8)
       faraday (>= 0.17.5, < 3.a)
       jwt (>= 2.2.2, < 4.0)
-    simplecov (1.3.2)
+    simplecov (1.3.3)
     smart_properties (1.17.0)
     snaky_hash (2.0.9)
       hashie (>= 0.1.0, < 6)
@@ -965,7 +963,7 @@ GEM
       rack (>= 2.0.9)
     warden-oauth2 (0.0.1)
       warden
-    webmock (5.1.1)
+    webmock (6.0.0)
       addressable (>= 2.8.0)
       crack (>= 0.4.6)
       diff-lcs (>= 1.3, < 3)
